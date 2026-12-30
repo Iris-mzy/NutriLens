@@ -10,7 +10,7 @@
 <g transform="translate(94,42) rotate(-9 75 130)"><path fill="#e6a52f" d="M0 38L35 0H168L135 38Z"/><path fill="#f9c34d" d="M0 38H135V250H0Z"/><path fill="#db9131" d="M135 38L168 0V210L135 250Z"/><path d="M15 68H118" stroke="#a3621d" stroke-width="2"/><text x="14" y="117" font-family="Georgia" font-weight="bold" font-size="47" fill="#28432b">Oats</text><path d="M12 178Q70 133 123 178Q70 220 12 178" fill="#fff1ce"/><path d="M12 178Q70 207 123 178Q115 233 67 233Q23 233 12 178" fill="#f9f4e1"/><g fill="#be7e30"><ellipse cx="50" cy="175" rx="12" ry="5"/><ellipse cx="88" cy="182" rx="10" ry="5"/><ellipse cx="72" cy="166" rx="8" ry="4"/></g></g>
 <g transform="translate(237,75) rotate(9 53 110)"><rect x="28" y="3" width="54" height="30" rx="8" fill="#a8d868"/><path d="M28 28H82Q83 52 102 70Q110 80 110 108V201Q110 219 95 219H14Q0 219 0 197V101Q0 80 10 70Q27 51 28 28" fill="#fbf5e4"/><path fill="#a7d5c1" d="M0 94H110V184H0Z"/><text x="15" y="132" font-size="32" font-family="Georgia" fill="#114733">Milk</text><path stroke="#205c48" stroke-width="18" stroke-dasharray="2 3 4 3 1 3" d="M25 158H88"/></g>
 <circle cx="118" cy="260" r="45" fill="#e36841"/><path d="M119 223Q77 232 69 197Q103 184 119 223M118 218Q127 182 157 196Q148 226 118 218" fill="#b6e86e"/><path d="M48 96V57H87M344 57H383V96M48 245V284H87M344 284H383V245" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/><path stroke="#cdff7b" stroke-width="3" d="M34 154H397"/></svg></template>
-<script src="./reader.js?v=7"></script><script>
+<script src="./reader.js?v=8"></script><script>
 const routerURL='https://openrouter.ai',sessionKey='nl-or-session'
 let cloudKey=sessionStorage.getItem(sessionKey)||'',scanNote='',activeRequest
 function cloudPanel(){
@@ -140,7 +140,7 @@ function changeSpecies(i) { let k = db.p.findIndex(x => x.s === i); if (k < 0) {
     save();
 } choose(k); }
 function people() { return '<div class="row between"><h3>这次给谁选？</h3>' + btn('编辑档案 ↗', 'profile()', 'plain') + '</div>' + group(db.p.map((x, i) => btn(icons[x.s] + ' ' + x.name, 'choose(' + i + ')', 'chip ' + (i === pi ? 'active' : ''))).concat(types.map((x, i) => db.p.some(q => q.s === i) ? '' : btn(icons[i] + ' ' + x, 'changeSpecies(' + i + ')', 'chip')))); }
-function home() { labelFiles=[];refItem=null;photo = low = ''; scanTags = []; show(0, '<section class="hero">' + $('art').innerHTML + '<div class="copy"><div class="eyebrow">NUTRILENS　/　扫描台</div><h1>拍照读标签</h1><p>拍一款查配料，再拍一款看同份量营养差异。</p>' + group([btn('拍照识别文字','snap(false)','lime'),btn('从相册选标签','pick(0)')]) + '</div></section><section><div id="speedMenu">'+speedMenu()+'</div><hr>'+group([btn('提前加载字库','warmLabel()','sm')])+group([btn('网页相机','camera()','sm'),btn('手填标签','edit({})','sm'),btn('拍餐食','snap(true)','sm')])+'<hr>'+people() + '<div class="muted" style="margin-top:14px">当前为 ' + esc(p().name) + ' · ' + types[p().s] + '　' + (p().a ? '关注 ' + esc(p().a) : '尚未设置过敏原') + '。切换成员会清空对比篮，保留历史。</div></section><div class="grid"><section><div class="eyebrow">01　/　LABEL LAB</div><h2>哪款更合适？</h2><p>对比每 100 g、每份或同等热量下的营养和价格。</p>' + group([btn('体验三款酸奶对比', basket.length ? "if(confirm('用示例替换当前对比篮？历史仍保留。'))demoCompare()" : 'demoCompare()', 'primary'), btn('试用猫粮标签', 'edit(example(3))')]) + '</section><section><div class="eyebrow">02　/　MEAL VISION</div><h2>没有包装，也能估算</h2><p>拍完直接看菜名、估计克数和总热量，想改再点。</p>' + group([btn('餐食相册', 'pick(1)', 'primary'), btn('试用午餐示例', 'meal(true)'), btn('手选菜品', 'meal(false)')]) + '</section></div>'+cloudPanel()+'<small>' + (location.protocol === 'file:' ? '当前为离线预览。请使用 HTTPS 网页识别照片。' : 'v0.7 · 文字识别无需登录 · 餐食云端为可选功能 · 支持中英日标签 · 一次可选同一商品的多张照片') + '</small>'); }
+function home() { labelFiles=[];refItem=null;photo = low = ''; scanTags = []; show(0, '<section class="hero">' + $('art').innerHTML + '<div class="copy"><div class="eyebrow">NUTRILENS　/　扫描台</div><h1>拍照读标签</h1><p>拍一款查配料，再拍一款看同份量营养差异。</p>' + group([btn('拍照识别文字','snap(false)','lime'),btn('从相册选标签','pick(0)')]) + '</div></section><section><div id="speedMenu">'+speedMenu()+'</div><hr>'+group([btn('提前加载字库','warmLabel()','sm')])+group([btn('网页相机','camera()','sm'),btn('手填标签','edit({})','sm'),btn('拍餐食','snap(true)','sm')])+'<hr>'+people() + '<div class="muted" style="margin-top:14px">当前为 ' + esc(p().name) + ' · ' + types[p().s] + '　' + (p().a ? '关注 ' + esc(p().a) : '尚未设置过敏原') + '。切换成员会清空对比篮，保留历史。</div></section><div class="grid"><section><div class="eyebrow">01　/　LABEL LAB</div><h2>哪款更合适？</h2><p>对比每 100 g、每份或同等热量下的营养和价格。</p>' + group([btn('体验三款酸奶对比', basket.length ? "if(confirm('用示例替换当前对比篮？历史仍保留。'))demoCompare()" : 'demoCompare()', 'primary'), btn('试用猫粮标签', 'edit(example(3))')]) + '</section><section><div class="eyebrow">02　/　MEAL VISION</div><h2>没有包装，也能估算</h2><p>拍完直接看菜名、估计克数和总热量，想改再点。</p>' + group([btn('餐食相册', 'pick(1)', 'primary'), btn('试用午餐示例', 'meal(true)'), btn('手选菜品', 'meal(false)')]) + '</section></div>'+cloudPanel()+'<small>' + (location.protocol === 'file:' ? '当前为离线预览。请使用 HTTPS 网页识别照片。' : 'v0.8 · 文字识别无需登录 · 餐食云端为可选功能 · 支持中英日标签 · 一次可选同一商品的多张照片') + '</small>'); }
 function sliders(w, f) { return '<div class="fields">' + targets.map((t, i) => '<label>' + t + ' <b>' + w[i] + '</b><input type="range" min="0" max="5" value="' + w[i] + '" id="w' + i + '" oninput="this.previousElementSibling.textContent=this.value;' + f + '"></label>').join('') + '</div>'; }
 // 档案只写入当前浏览器。
 function profile(k = pi) { let q = db.p[k] || blank(); show(3, '<h2>家庭档案</h2><section>' + group(db.p.map((x, i) => btn(icons[x.s] + ' ' + x.name, 'profile(' + i + ')', i === k ? 'active' : '')).concat(btn('＋ 新成员', 'profile(db.p.length)'))) + '<hr><div class="fields">' + field('昵称', 'who', q.name) + '<label>食用对象' + sel(types, q.s, 'species') + '</label>' + field('年龄段 / 品种（备注）', 'detail', q.detail) + '</div><p class="muted">用逗号分隔。过敏原、需核实项与口味分开筛查。</p>' + field('过敏原', 'allergy', q.a, 'text', '例 牛奶、花生') + group(['牛奶', '鸡蛋', '花生', '坚果', '大豆', '小麦', '鱼类', '甲壳类', '芝麻'].map(x => btn('＋ ' + x, "$('allergy').value=[...new Set([...split($('allergy').value),'" + x + "'])].join('、')", 'sm'))) + '<br>' + field('不耐受 / 需核实成分', 'intol', q.i, 'text', '例 乳糖') + field('不喜欢的味道或食材', 'dislike', q.d, 'text', '例 椰子、薄荷、香菜') + '<small>口感与浓淡无法从标签判断。词库外自定义项仅按原文匹配。</small><hr><h3>排名偏好 · 0 表示忽略</h3>' + sliders(q.w, '') + group([btn('保存并使用', 'commit(' + k + ')', 'primary'), k > 0 && db.p[k] ? btn('删除此档案', 'removePerson(' + k + ')') : '', btn('返回', 'home()')]) + '</section><details><summary>本机数据管理</summary><p>关闭网页后仍保留档案和历史。</p>' + btn('清除全部数据', "if(confirm('清除本机所有档案和记录？')){localStorage.removeItem('nutri3');location.reload()}") + '</details>'); }
@@ -215,7 +215,7 @@ function parse(text){
  })
  if(v[0]!=null&&v[1]!=null&&v[0]+5<v[1]*4){notes.push('能量与蛋白质数值不一致，暂不换算');v[0]=null}
  if(multi||/(?:serving size[^\n]*?){2}|(?:每份[^\n]*?){2}|(?:calor[iIl1][eIl]s[^\n]*?){2}/i.test(t)){
- v.fill(null);base=null;notes.push('多栏标签可能串行，已暂停自动填数。请框选单栏重读。')
+ v.fill(null);base=null;notes.push('多栏标签可能串行，已暂停自动填数。可拍单栏营养表复核。')
  }
  return {t:text,base,unit,v,notes,pack:compatible(packet)?+packet[1]*(/^(kg|千克|升|l)$/.test(packet[2])?1000:1):null,portion:compatible(serving)?+serving[1]:null}
 }
@@ -254,7 +254,7 @@ function enhanceLabel(c){
  g.putImageData(im,0,0);return z
 }
 let refItem=null,scanStart=0,engineReady=null,loaded=false
-function speedMenu(){return '<small id="engine">'+(loaded?'识别引擎已就绪':'中英日自动识别 · 首次加载约 31 MB')+' · 无需登录，标签照片不上传</small>'}
+function speedMenu(){return '<small id="engine">'+(loaded?'识别引擎已就绪':'中英日自动识别 · 首次约 31 MB · 英文小字增强按需另载约 8 MB')+' · 无需登录，标签照片不上传</small>'}
 function dropOCR(){}
 const relativeURL=file=>new URL(file,document.baseURI).href
 async function download(file){
@@ -277,7 +277,10 @@ function prepareOCR(){
  const parts=await Promise.all([init('det.onnx'),init('rec.onnx'),download('rec.dict.json').then(r=>r.json())])
  loaded=true
  if($('engine'))$('engine').textContent='已就绪 · 图片只在此设备处理'
- return new LabelReader(...parts)
+ const reader=new LabelReader(...parts)
+ let latin
+ reader.latin=()=>latin??=Promise.all([init('latin.onnx'),download('latin.dict.json').then(r=>r.json())]).then(([rec,dict])=>new LabelReader(null,rec,dict)).catch(err=>{latin=null;throw err})
+ return reader
  })().catch(e=>{engineReady=null;if($('engine'))$('engine').textContent='模型加载失败，拍照时将重试';throw e})
  return engineReady
 }
@@ -288,14 +291,24 @@ async function recognize(c,j){
  if(j!==job)return
  let img=c.getContext('2d').getImageData(0,0,c.width,c.height)
  const read=async width=>{
- const result=await reader.read(img,width,(i,n)=>progress('正在读取标签 · '+(i+1)+' / '+Math.min(80,n)),()=>j===job)
+ const result=await reader.read(img,width,(i,n)=>progress(i<0?'自动定位配料区，正在放大小字…':'正在读取标签 · '+(i+1)+' / '+Math.min(80,n)),()=>j===job)
  if(!result)return
  const text=cleanLabel(lines(result.words))
- return {t:text,engine:'本机识别',conflicts:[],truncated:result.truncated,uncertain:result.words.filter(w=>w.c<.80).map(w=>w.t)}
+ const extra=result.extra
+ if(extra){
+ extra.text=cleanLabel(extra.text)
+ const [x,y,r,b]=extra.bounds
+ const z=document.createElement('canvas')
+ const w=Math.max(1,(r-x)*c.width),h=Math.max(1,(b-y)*c.height),scale=Math.min(4,1100/w,670/h)
+ z.width=Math.max(1,Math.round(w*scale));z.height=Math.max(1,Math.round(h*scale))
+ z.getContext('2d').drawImage(c,x*c.width,y*c.height,w,h,0,0,z.width,z.height)
+ extra.zoom=z.toDataURL('image/jpeg',.96)
+ }
+ return {t:text,extra,engine:'本机识别',conflicts:[],truncated:result.truncated,uncertain:result.words.filter(w=>w.c<.80).map(w=>w.t)}
  }
  let a=await read(640)
  if(!a||j!==job)return
- if(a.t.length<10){
+ if(a.t.length<10&&!a.extra?.text){
  progress('放大复核小字…')
  const b=await read(1344)
  if(b&&b.t.length>a.t.length&&b.uncertain.length<=a.uncertain.length+2)a=b
@@ -322,7 +335,7 @@ function autoLabel(t,passes){
  const x=parse(t)
  if(labelFiles.some(f=>f.name==='nutrilens-crop.png'))x.notes.push('仅分析框选区域，区外配料和过敏提示未检查。')
  if(passes.some(p=>p.truncated||p.uncertain?.length>=22)){
- x.notes.push('小字过密或部分内容不清，已隐藏不可靠数值。请单独框选配料表或一栏营养表。')
+ x.notes.push('小字过密或部分内容不清，已隐藏不可靠数值。可直接靠近包装拍一张局部照片。')
  x.v.fill(null);x.base=null
  }
  for(const pass of passes){
@@ -343,19 +356,28 @@ function autoLabel(t,passes){
  else x.v[nut.indexOf(n)]=null
  x.notes.push(n+' 两次读取不一致，请对照原图')
  }
+ const extras=passes.map(p=>p.extra).filter(Boolean)
+ if(extras.length){
+ x.extraText=extras.map(e=>e.text).join('\n')
+ x.inverted=extras.some(e=>e.negative)
+ x.fuzzy=extras.some(e=>e.weak)
+ photo+=extras.map(e=>'<p>自动定位的候选区域</p><img alt="配料区局部放大" src="'+e.zoom+'">').join('')
+ }
  report({...x,readInfo: Array.from(new Set(passes.map(v=>v.engine).filter(Boolean))).join(' / ')+' · '+((performance.now()-scanStart)/1000).toFixed(2)+' 秒',source:'标签文字识别',s:p().s,name,unverified:true})
 }
 function explainLabel(x){
  if(!x.t)return ''
  const ingredient=x.t.match(/(?:配料(?:表)?|原材料名?|ingredients?)\s*[:：]?\s*([\s\S]{1,1100}?)(?=\n(?:营养|能量|热量|蛋白质|过敏|致敏|本产|可能|净含量|保质期|nutrition|may contain|contains|栄養|保存)|$)/i)
  const cues=x.t.split('\n').filter(l=>/可能|过敏|致敏|含有|同.*线|微量|may contain|contains|traces|アレルギー/i.test(l))
- const markers=check(x.t,{a:'牛奶,鸡蛋,花生,坚果,大豆,小麦,鱼类,甲壳类,芝麻'})
+ const markers=check(x.t+'\n'+(x.extraText||''),{a:'牛奶,鸡蛋,花生,坚果,大豆,小麦,鱼类,甲壳类,芝麻'})
  const found=[...new Set([...markers[0],...markers[1]])]
  const stats=x.v.slice(0,9).map((n,i)=>n==null?'':'<div class="tile"><small>'+esc(nut[i])+'</small><br><b class="big">'+round(n)+'</b></div>').join('')
  const total=values(x,2)[0]
+ const matched=x.extraText?check(x.extraText,p()).flat():[]
+ const extra=x.extraText?'<h3>配料区自动放大识别'+(x.inverted?' · 深底反色':'')+'</h3><p class="warn">'+(x.fuzzy?'部分小字仍模糊。':'')+'以下为候选区域的补充读数，可能串行或漏字。请核实包装，不用于营养换算。</p>'+(matched.length?'<p class="warn">请核对档案相关词 '+esc([...new Set(matched)].join('、'))+'</p>':'')+'<p class="wrap" style="white-space:pre-line">'+esc(x.extraText)+'</p>':''
  return '<div class="reading">'+(stats?'<h3>'+(x.base?'每 '+x.base+' '+x.unit:'已读数值 · 基准待核对')+'</h3><div class="tiles">'+stats+'</div>'+(total!=null?'<p>整包 '+x.pack+' '+x.unit+' 约 '+round(total)+' kcal</p>':''):'')+
  (x.notes||[]).map(n=>'<p class="warn">'+esc(n)+'</p>').join('')+
- (ingredient?'<h3>配料表</h3><p class="wrap">'+esc(ingredient[1])+'</p>':'')+
+ extra+(ingredient?'<h3>配料表</h3><p class="wrap">'+esc(ingredient[1])+'</p>':'')+
  (found.length?'<p class="warn">过敏相关词 · '+esc(found.join('、'))+'。请核实原文是否注明含有、可能含有或不含。</p>':'')+
  (cues.length?'<b>包装提示原文</b><p class="wrap">'+esc(cues.join('\n'))+'</p>':'')+
  (!stats?'<p>未提取到带单位的营养数值，仅分析已读文字。</p>':!x.base?'<p>未确认每份重量或计量基准，暂不按每 100 g 换算。</p>':'')+
@@ -673,7 +695,7 @@ async function scan(files,f){scanStart=performance.now();
  let t=text.map(b=>b.t).join('\n').trim()
  low=t?'机器识别可能漏字或错行，请对照照片核实所有数值和过敏提示。':''
  if(f){if(fail)scanNote=pics?'照片已读取，分析中断，请重试。':'文件解码失败，请选用 JPG 或 PNG 照片。';meal(false,tags,srcMeal)}
- else if(t.length)autoLabel(t,text)
+ else if(t.length||text.some(e=>e.extra?.text))autoLabel(t||'包装标签',text)
  else show(0,'<section><h2>'+(fail?(pics?'照片已读取，文字识别组件启动或运行失败':'无法打开图片文件'):'照片已读取，暂未提取到文字')+'</h2><p>'+(fail?'首次使用需联网加载字库，请重试或更换图片。':'可旋转照片再读，或从相册选择裁剪后的标签区域。')+'</p>'+labelPhotoTools()+group([btn('选择标签','pick(0)','primary'),btn('粘贴文字','edit({})'),btn('返回','home()')])+'</section>')
  if(!f&&fail)say('识别未完成，请检查网络或手动填写。')
 }

@@ -79,9 +79,132 @@ class LabelReader {
  last=id
  }
  out.dispose()
- if(t.trim()&&sum/count>.46)words.push({x:b.x/w,y:b.y/h,h:b.h/h,t:t.trim(),c:sum/count})
+ if(t.trim()&&sum/count>.46)words.push({x:b.x/w,y:b.y/h,h:b.h/h,t:t.trim(),c:sum/count,box:{x:b.x*sx,y:b.y*sy,w:b.w*sx,h:b.h*sy,slope:b.slope*sy/sx}})
  }
- return {words,truncated:boxes.length>80}
+ let extra
+ if(alive()&&limit>=928)try{extra=await enhancePanel(img,words,this,notify,alive)}catch{}
+ return {words,truncated:boxes.length>80,extra}
  }
 }
 if(typeof module!=='undefined')module.exports=LabelReader
+function bands(img){
+ const {data:d,width:w,height:h}=img,lines=[]
+ for(let y=2;y<h-2;y++){
+ let l=-1,r=-1,ct=0
+ for(let x=2;x<=w;x++){
+ const j=(y*w+x)*4+1
+ if(x<w-2&&d[j]>105&&Math.min(d[j+8],d[j-8],d[j+w*8],d[j-w*8])<88){
+ if(l<0)l=x;r=x;ct++
+ }else if(l>=0&&(x-r>8||x>=w-2)){
+ if(r-l>40&&ct>(r-l)*.21){
+ let b
+ for(let k=lines.length-1;k>=0&&lines[k].t>y-20;k--){
+ let q=lines[k]
+ if(q.b===y-1&&Math.min(r,q.r)-Math.max(l,q.l)>(r-l)*.55&&Math.abs(q.l-l)<35){b=q;break}
+ }
+ if(b){b.b=y;b.l=Math.min(b.l,l);b.r=Math.max(b.r,r)}
+ else lines.push({l,r,t:y,b:y})
+ }
+ l=-1;ct=0
+ }
+ }
+ }
+ const groups=[]
+ for(let b of lines){
+ if(b.b-b.t>17)continue
+ const a=groups.find(g=>Math.abs(g.l-b.l)<14&&b.t-g.b<=11&&b.t>g.b)
+ if(a){a.rows.push(b);a.b=b.b;a.r=Math.max(a.r,b.r)}
+ else groups.push({...b,rows:[b]})
+ }
+ return groups.filter(g=>g.rows.length>=7&&g.r-g.l>120).sort((a,b)=>b.rows.length-a.rows.length)
+}
+function panel(img){
+ const {width:w,height:h,data:d}=img
+ for(const g of bands(img).sort((a,b)=>weight(b)-weight(a))){
+ const l=Math.max(0,Math.min(...g.rows.map(q=>q.l))-3),r=Math.min(w,g.r+2)
+ let dark=0,all=0
+ for(let y=g.t;y<=g.b;y++)for(let x=l;x<r;x++){all++;if(d[4*(y*w+x)+1]<80)dark++}
+ if(dark/all<.35)continue
+ const runs=[]
+ let prev
+ for(let y=Math.max(1,g.t-4);y<=Math.min(h-2,g.b+4);y++){
+ let count=0,end=0,gap=0
+ for(let x=l;x<r;x++){
+ if(d[4*(y*w+x)+1]>98){count++;end=x;gap=0}else if(++gap>12&&count>16)break
+ }
+ if(count<Math.max(13,(r-l)*.065))continue
+ if(!prev||y>prev.b+1){prev={t:y,b:y,r:end};runs.push(prev)}
+ else{prev.b=y;prev.r=Math.max(end,prev.r)}
+ }
+ const good=runs.filter(q=>q.b-q.t>=2&&q.b-q.t<18&&q.r-l>=45)
+ if(good.length<4)continue
+ return good.slice(0,13).map(q=>({x:(q.r+l+3)/2,y:(q.t+q.b+1)/2,w:q.r-l+5,h:q.b-q.t+1}))
+ }
+ return []
+ function weight(g){return g.rows.reduce((a,q)=>a+q.r-q.l,0)/g.rows.length*Math.min(1,(g.b-g.t)/45)}
+}
+async function enhancePanel(img,words,reader,notify,alive){
+ const {width:w,height:h}=img
+ let rows=panel(img),negative=rows.length>=5
+ const base=words.filter(b=>b.t.length>=6&&b.box.w/b.box.h>3).sort((a,b)=>a.y-b.y)
+
+ const cue=/配料|原料|成分:|原材料|ingred|contains|allergen|入って|小麦粉|粉末|スープ/i
+ const stop=/nutrition|calories|serving|营养|營養|distribut|manufactur|storage|产地|保质|日期|栄養|保存|内容量|sodium *\d/i
+ const candidates=base.map((b,i)=>{
+ let s=cue.test(b.t)?9:0
+ for(const a of base.slice(i,i+4)){
+ if(stop.test(a.t))break
+ if(Math.abs(a.y-b.y)>.18)break
+ s+=Math.min(5,(a.t.match(/[,，、;()（）]/g)||[]).length)+Math.min(a.t.length/30,1)
+ }
+ return {b,i,s}
+ }).sort((a,b)=>b.s-a.s)
+ let useLatin=negative
+ if(!negative){
+ const seed=candidates[0]
+ if(!seed||seed.s<6)return
+ const segment=[]
+ for(const a of base.slice(seed.i,seed.i+13)){
+ if(stop.test(a.t)||a.y-seed.b.y>.32)break
+ if(Math.abs(a.x-seed.b.x)>.34)continue
+ if(a.t.length>=9)segment.push(a)
+ }
+ const text=segment.map(a=>a.t).join('')
+ useLatin=(text.match(/[a-zA-Z]/g)||[]).length>text.length*.52
+ if(segment.length<1||segment.every(a=>a.c>.97))return
+ rows=segment.filter(a=>a.c<.975).slice(0,8).map(a=>a.box)
+ }
+ if(!rows.length)return
+ notify(-1,rows.length)
+ let model=reader
+ if(useLatin&&reader.latin)try{model=await reader.latin()}catch{}
+ const enhanced=[]
+ for(let i=0;i<rows.length;i++){
+ if(!alive())return
+ let b=rows[i],tiny=b.h<=7
+ const micro=negative&&tiny
+ const height=negative?(b.h+(tiny?1:2))*(tiny?1:1.30):b.h*.92
+ const stretch=negative?(tiny?1:1.25):1.08
+ const W=Math.min(1920,Math.max(48,Math.ceil((b.w-(micro?4:0))/height*stretch*6)*8))
+ const pix=reader.sample(img,W,48,(u,v)=>{let dx=(u/W-.5)*(b.w-(micro?4:0));return [b.x+dx-(micro?1:0),b.y-(micro?.45:0)+(b.slope||0)*dx+(v/48-.5)*height]})
+ const N=W*48,step=Math.max(1,Math.round(W/b.w)),buf=new Float32Array(N*3)
+ for(let j=0;j<N;j++){
+ let p=j+N,m=pix[p],edge=m-(pix[p-step]+pix[p+step])*.5
+ let value=negative?(tiny?-.65*m-.35*pix[j+2*N]:-m-.6*edge):(.25*pix[j]+.25*pix[j+2*N]+.5*m)*1.18+.32*edge
+ buf[j]=buf[j+N]=buf[j+2*N]=Math.max(-1,Math.min(1,value))
+ }
+ const out=await model.infer(model.rec,buf,48,W),d=out.data,k=model.dict.length
+ let t='',last=0,sum=0,n=0
+ for(let a=0;a<d.length;a+=k){
+ let best=a
+ for(let j=a+1;j<a+k;j++)if(d[j]>d[best])best=j
+ if(best!==a&&best-a!==last){t+=model.dict[best-a];sum+=d[best];n++}
+ last=best-a
+ }
+ out.dispose()
+ if(t.trim().length>=4&&sum/n>.53)enhanced.push({t:t.trim(),c:sum/n})
+ }
+ if(!enhanced.length)return
+ const bounds=[Math.min(...rows.map(b=>b.x-b.w/2)),Math.min(...rows.map(b=>b.y-b.h)),Math.max(...rows.map(b=>b.x+b.w/2)),Math.max(...rows.map(b=>b.y+b.h))]
+ return {negative,bounds:bounds.map((v,i)=>Math.max(0,Math.min(1,v/(i%2?h:w)))),specialist:model!==reader,text:enhanced.map(o=>o.t).join('\n'),weak:enhanced.some(o=>o.c<.84)}
+}
