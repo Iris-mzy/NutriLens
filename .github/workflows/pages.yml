@@ -1,0 +1,38 @@
+name: Publish NutriLens
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble site with verified offline models
+        run: |
+          mkdir public
+          cp *.html *.js *.mjs *.json *.txt *.md public/
+          cd public
+          fetch() {
+            curl --retry 3 -fsSL "$2" -o "$1"
+            echo "$3  $1" | sha256sum -c -
+          }
+          base=https://huggingface.co/nakamura196/ppocrv5-mobile-web-onnx/resolve/dc7e2271c00d961a4c0a38dcebe23beb735ba33e
+          fetch det.onnx "$base/PP-OCRv5_mobile_det.onnx" 6bdf743af375b13fbbeeb47a91a40063af5bfb7a7f197f6df8cb990dc827e5d6
+          fetch rec.onnx "$base/PP-OCRv5_mobile_rec.onnx" 1205c2e14cc3ecaf7a57fe14736521ded32489603c40d98e36fe4212a70d8be5
+          fetch ort-wasm-simd-threaded.wasm https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.wasm 207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea
+          fetch food.onnx https://huggingface.co/magnusdtd/yolov8-foodseg103/resolve/main/yolov8_foodseg103.onnx d81ba2e44c45cead8c20581f2185928fa1a33fbf0e8643fbce4bdf476df201c5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: release
+        uses: actions/deploy-pages@v4
