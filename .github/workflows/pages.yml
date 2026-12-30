@@ -27,6 +27,8 @@ jobs:
             echo "$3  $1" | sha256sum -c -
           }
           base=https://huggingface.co/nakamura196/ppocrv5-mobile-web-onnx/resolve/dc7e2271c00d961a4c0a38dcebe23beb735ba33e
+          fetch latin.onnx "$base/latin_PP-OCRv5_mobile_rec.onnx" 46449fd0606cd07d856744703211ea6826e4642d4c803d91167c53cde01d3b94
+          fetch latin.dict.json "$base/latin_PP-OCRv5_mobile_rec.dict.json" 705592cc40b955ac82cdfdb049ec75f0a9041824d524eeb946a913a34d285409
           fetch det.onnx "$base/PP-OCRv5_mobile_det.onnx" 6bdf743af375b13fbbeeb47a91a40063af5bfb7a7f197f6df8cb990dc827e5d6
           fetch rec.onnx "$base/PP-OCRv5_mobile_rec.onnx" 1205c2e14cc3ecaf7a57fe14736521ded32489603c40d98e36fe4212a70d8be5
           fetch ort-wasm-simd-threaded.wasm https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.wasm 207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea
